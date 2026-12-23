@@ -1,0 +1,36 @@
+{
+  "apps": [
+    {
+      "id": "bufflogguf",
+      "name": "OMA-GGUF",
+      "kind": "desktop",
+      "latest": "v5",
+      "zip_prefix": "omagguf",
+      "github": "",
+      "site": "",
+      "links": [],
+      "alarm_seen_version": "",
+      "last_run_method": "",
+      "design": "Existing design/menus/features kept; pastel/caramel progress status window added.",
+      "features": [
+        "Progress status window for long work: task, current item, real %/bar/done-total or indeterminate (no fake %), completion + failure notifications"
+      ],
+      "memo": "OMA-GGUF v4: progress status window + completion/failure notifications. v3 do not build. PC build/run not yet confirmed.",
+      "versions": [
+        {
+          "version": "v4",
+          "date": "2026-12-23",
+          "status": "최신",
+          "blocked": false,
+          "memo": "",
+          "note": "v4: progress status window (task/current item/real % or indeterminate, done/total) + completion/failure notifications for long work; preview/confirm and design unchanged. v3 do not build. PC build/run not yet confirmed."
+        },
+        {
+          "version": "v5",
+          "date": "2026-12-24",
+          "note": "Display name unified to OMA-GGUF (OMA- distribution naming). No functional change."
+        }
+      ]
+    }
+  ]
+}

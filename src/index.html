@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+<meta charset="utf-8">
+<title>OMA-GGUF</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="top-row">
+    <span class="top-label" data-i18n="modelFolder">GGUF folder</span>
+    <input id="modelDir" type="text" spellcheck="false" placeholder="/mnt/data/models">
+    <button id="pickDir" data-i18n="pickFolder">Folder…</button>
+    <button id="scanBtn" class="primary" data-i18n="scanNow">Scan now</button>
+    <label class="check"><input type="checkbox" id="autoScan"> <span data-i18n="autoScan">Auto scan on start</span></label>
+    <span class="spacer"></span>
+    <button id="miniBtn" title="Mini window">▣ <span data-i18n="mini">Mini</span></button>
+    <select id="themeSel" title="Theme"></select>
+    <button id="langBtn">한국어</button>
+  </div>
+  <div class="top-row chips" id="dirChips"></div>
+</header>
+
+<main id="layout">
+  <section id="left">
+    <div class="panel-head">
+      <span data-i18n="models">Models</span>
+      <span id="modelCount" class="muted"></span>
+    </div>
+    <input id="search" type="text" data-i18n-ph="searchModels" placeholder="Search models">
+    <label class="check"><input type="checkbox" id="showHidden"> <span data-i18n="showHidden">Show hidden</span></label>
+    <div id="modelList"></div>
+    <div class="muted small" data-i18n="dblClickHint">Double-click a model to run it right away.</div>
+    <div class="panel-head bookmark-head"><span data-i18n="bookmarks">Setting bookmarks</span></div>
+    <div id="bookmarkTree"></div>
+    <div class="muted small" data-i18n="bookmarkHint">Click a bookmark to run that model with those settings right away.</div>
+  </section>
+
+  <section id="center">
+    <nav id="tabs">
+      <button data-tab="basic" class="tab active" data-i18n="tabBasic">Basic</button>
+      <button data-tab="common" class="tab" data-i18n="tabCommon">Common</button>
+      <button data-tab="presets" class="tab" data-i18n="tabPresets">Presets · Recommend</button>
+      <button data-tab="advanced" class="tab" data-i18n="tabAdvanced">Advanced · Command</button>
+    </nav>
+    <div id="selectedName" class="selected-name muted" data-i18n="noModel">No model selected</div>
+
+    <div id="tab-basic" class="tabpage">
+      <div class="opt-grid" id="basicOpts"></div>
+      <div class="state-box" id="stateBox"></div>
+    </div>
+
+    <div id="tab-common" class="tabpage hidden">
+      <label class="check big"><input type="checkbox" id="useCommon"> <span data-i18n="useCommon">Use common settings for all models</span></label>
+      <div class="muted small" data-i18n="commonHint">Saved once, applied to every model run while this is on.</div>
+      <div class="opt-grid" id="commonOpts"></div>
+    </div>
+
+    <div id="tab-presets" class="tabpage hidden">
+      <div class="panel-head"><span data-i18n="modelPresets">Presets for this model</span></div>
+      <div id="presetList"></div>
+      <div class="row">
+        <input id="presetName" type="text" data-i18n-ph="presetNamePh" placeholder="Preset name (e.g. long context)">
+        <button id="savePreset" data-i18n="savePreset">Save current as preset</button>
+      </div>
+      <div class="panel-head"><span data-i18n="recommend">Recommended</span></div>
+      <div class="row">
+        <button data-rec="standard" data-i18n="recStandard">Standard</button>
+        <button data-rec="speed" data-i18n="recSpeed">Speed</button>
+        <button data-rec="stability" data-i18n="recStability">Stability</button>
+      </div>
+      <div class="muted small" data-i18n="recHint">Based on model size and RAM. Applying only changes the form; press Run to start.</div>
+    </div>
+
+    <div id="tab-advanced" class="tabpage hidden">
+      <div class="opt-grid" id="advOpts"></div>
+      <div class="panel-head"><span data-i18n="runCommand">Run command</span></div>
+      <div class="row">
+        <input id="cmdPreview" type="text" readonly spellcheck="false">
+        <button id="copyCmd" data-i18n="copy">Copy</button>
+      </div>
+    </div>
+
+    <div id="runBar">
+      <button id="runBtn" class="run" data-i18n="run">▶ Run</button>
+      <button id="stopBtn" class="stop" data-i18n="stop">■ Stop server</button>
+      <span id="runState" class="muted"></span>
+    </div>
+  </section>
+
+  <aside id="right">
+    <div class="panel-head"><span data-i18n="programSettings">Program settings</span></div>
+    <label class="field"><span data-i18n="llamaFolder">llama-server folder</span>
+      <span class="row folder-row">
+        <input id="llamaServerDir" type="text" spellcheck="false" placeholder="/mnt/data/llama">
+        <button id="pickLlamaDir" data-i18n="pickFolder">Folder…</button>
+      </span>
+    </label>
+    <div id="llamaDirMsg" class="muted small"></div>
+    <label class="field"><span>llama-server</span>
+      <input id="llamaServer" type="text" spellcheck="false" placeholder="llama-server">
+    </label>
+    <div class="row">
+      <button id="checkVersion" data-i18n="checkVersion">Check version</button>
+      <span id="versionOut" class="muted small"></span>
+    </div>
+    <label class="field"><span data-i18n="backend">Backend</span>
+      <select id="backend">
+        <option value="single" data-i18n="backendSingle">Single llama-server (recommended)</option>
+        <option value="router" data-i18n="backendRouter">llama-server Router (models-max 1)</option>
+      </select>
+    </label>
+    <div class="opt-grid two">
+      <label class="field"><span>Host</span><input id="host" type="text" spellcheck="false"></label>
+      <label class="field"><span>Port</span><input id="port" type="number" min="1" max="65535"></label>
+    </div>
+    <div id="portMsg" class="muted small"></div>
+    <div class="state-box" id="memBox"></div>
+    <div class="muted small" data-i18n="apiHint">API endpoint after run:</div>
+    <div class="row">
+      <input id="apiUrl" type="text" readonly>
+      <button id="copyApi" data-i18n="copy">Copy</button>
+    </div>
+  </aside>
+</main>
+
+<section id="logPanel">
+  <div class="panel-head">
+    <span data-i18n="liveLog">Live log</span>
+    <span class="spacer"></span>
+    <button id="clearLog" data-i18n="clear">Clear</button>
+  </div>
+  <pre id="log"></pre>
+</section>
+
+<div id="picker" class="hidden">
+  <div id="pickerBox">
+    <div class="panel-head"><span data-i18n="pickFolderTitle">Pick a folder</span><span class="spacer"></span><button id="pickerClose">✕</button></div>
+    <input id="pickerPath" type="text" spellcheck="false">
+    <div id="pickerList"></div>
+    <div class="row">
+      <button id="pickerUp" data-i18n="up">↑ Up</button>
+      <span class="spacer"></span>
+      <button id="pickerUse" class="primary" data-i18n="useThisFolder">Use this folder</button>
+    </div>
+  </div>
+</div>
+
+<section id="miniView" hidden>
+  <div id="miniHead" data-tauri-drag-region>
+    <span id="miniTitle" data-tauri-drag-region data-i18n="bookmarks">Setting bookmarks</span>
+    <span id="miniHeadBtns">
+      <button id="pinBtn" title="Always on top">📌</button>
+      <button id="expandBtn" title="Expand">⛶</button>
+    </span>
+  </div>
+  <div id="miniBookmarkTree"></div>
+  <div id="miniStatus" data-tauri-drag-region></div>
+  <button id="miniStopBtn" data-i18n="miniStop">■ Stop</button>
+  <div id="miniFoot" data-tauri-drag-region data-i18n="miniHint">Click a bookmark to start · drag to move · double-click to expand</div>
+</section>
+
+<div id="toast" class="hidden"></div>
+<footer id="version">omagguf-v5 · v0.5.0</footer>
+<script src="app.js"></script>
+</body>
+</html>
