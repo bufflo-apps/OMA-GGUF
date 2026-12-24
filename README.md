@@ -1,5 +1,7 @@
 # OMA-GGUF
 
+![OMA-Gguf screenshot](docs/screenshot.png)
+
 One-click llama-server launcher for GGUF models. Point it at a folder,
 pick a model, press Run. Linux and Windows.
 
